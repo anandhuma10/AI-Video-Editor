@@ -1,0 +1,15 @@
+# Secrets
+.env
+
+# Python environment
+venv/
+__pycache__/
+*.pyc
+
+# Large files and generated content
+raw footage/
+models/
+export/
+
+# IDE
+.vscode/
