@@ -1,10 +1,10 @@
-import argparse
+﻿import argparse
 import json
 import subprocess
 from datetime import datetime
 from pathlib import Path
 
-BASE = Path(__file__).parent
+BASE = Path(__file__).resolve().parent.parent
 SCENE_CLEAN = BASE / "export" / "scenes" / "scenes_clean.json"
 CLIPS_DIR = BASE / "export" / "clips"
 IMAGE_DIR = BASE / "export" / "images"

@@ -1,4 +1,4 @@
-import os
+﻿import os
 import json
 import base64
 import requests
@@ -13,7 +13,7 @@ API_TOKEN = os.getenv("CLOUDFLARE_API_TOKEN")
 if not ACCOUNT_ID or not API_TOKEN:
     raise SystemExit("ERROR: Cloudflare credentials are missing from your .env file.")
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 SCENES_DIR = ROOT / "export" / "scenes"
 IMAGES_DIR = ROOT / "export" / "images"
 IMAGES_DIR.mkdir(parents=True, exist_ok=True)
@@ -121,3 +121,4 @@ print(f"Already existed: {skipped}")
 print(f"Failed: {failed}")
 print(f"Output folder: {IMAGES_DIR}")
 print("==============================================")
+

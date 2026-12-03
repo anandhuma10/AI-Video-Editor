@@ -10,7 +10,7 @@ from gradio_client import Client, handle_file
 
 load_dotenv()
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parent.parent
 SCENE_CLEAN = BASE / "export" / "scenes" / "scenes_clean.json"
 IMAGE_DIR = BASE / "export" / "images"
 CLIPS_DIR = BASE / "export" / "clips"
@@ -197,3 +197,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

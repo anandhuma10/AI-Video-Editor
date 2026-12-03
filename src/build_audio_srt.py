@@ -1,4 +1,4 @@
-import asyncio
+﻿import asyncio
 import json
 import shutil
 import subprocess
@@ -6,7 +6,7 @@ from pathlib import Path
 import edge_tts
 from sympy import python
 
-BASE = Path(__file__).parent
+BASE = Path(__file__).resolve().parent.parent
 SCENE_CLEAN = BASE / "export" / "scenes" / "scenes_clean.json"
 SCENE_DIR = BASE / "export" / "scenes"
 AUDIO_SCENES_DIR = BASE / "export" / "audio" / "scenes"
@@ -123,3 +123,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

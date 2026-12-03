@@ -1,4 +1,4 @@
-"""
+﻿"""
 generate_scenes_v2.py  (NEW file. generate_scenes.py stays untouched.)
 
 What it does differently from generate_scenes.py
@@ -34,9 +34,10 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-SCRIPT_FOLDER = Path("export/scripts")
-OUTPUT_FOLDER = Path("export/scenes")
-AUDIO_FILE = Path("export/audio/narration.mp3")
+BASE = Path(__file__).resolve().parent.parent
+SCRIPT_FOLDER = BASE / "export" / "scripts"
+OUTPUT_FOLDER = BASE / "export" / "scenes"
+AUDIO_FILE = BASE / "export" / "audio" / "narration.mp3"
 
 TARGET_WORDS = 9       # about 6 s of Malayalam narration at the current voice speed
 MAX_WORDS = 13
@@ -66,7 +67,7 @@ def split_sentences(text):
     for block in re.split(r"\n+", text.strip()):
         block = block.strip()
         if block:
-            parts += [p.strip() for p in re.split(r"(?<=[.!?।])\s+", block) if p.strip()]
+            parts += [p.strip() for p in re.split(r"(?<=[.!?à¥¤])\s+", block) if p.strip()]
     return parts
 
 
