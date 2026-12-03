@@ -1,3 +1,4 @@
+"@"
 # Secrets
 .env
 
@@ -6,10 +7,13 @@ venv/
 __pycache__/
 *.pyc
 
-# Large files and generated content
+# Large files, archives, and generated content
 raw footage/
 models/
 export/
+projects/
+_archive_legacy/
 
 # IDE
 .vscode/
+"@ | Set-Content -Path .\.gitignore -Encoding UTF8"
