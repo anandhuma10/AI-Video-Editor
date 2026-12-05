@@ -29,6 +29,30 @@ def escape_filter_path(p: Path) -> str:
     return p.resolve().as_posix().replace(":", r"\:").replace("'", r"\'")
 
 
+def build_subtitle_style(style_name: str, font_name: str, font_size: int, margin_v: int) -> str:
+    # Note: ASS/libass colours use &HAABBGGRR (Alpha, Blue, Green, Red)
+    if style_name == "pill":
+        # Translucent dark background box tightly fitted behind text
+        return (
+            f"FontName={font_name},FontSize={font_size},Bold=1,"
+            f"PrimaryColour=&H00FFFFFF,OutlineColour=&H99000000,BackColour=&H99000000,"
+            f"BorderStyle=3,Outline=6,Shadow=0,Alignment=2,MarginL=60,MarginR=60,MarginV={margin_v}"
+        )
+    if style_name == "documentary":
+        # Warm editorial cream-gold text with crisp dark outline and deep soft shadow
+        return (
+            f"FontName={font_name},FontSize={font_size},Bold=1,"
+            f"PrimaryColour=&H00B8E6FF,OutlineColour=&H00121212,BackColour=&H80000000,"
+            f"BorderStyle=1,Outline=2.5,Shadow=2.5,Alignment=2,MarginL=60,MarginR=60,MarginV={margin_v}"
+        )
+    # Clean modern white with soft shadow and subtle dark rim
+    return (
+        f"FontName={font_name},FontSize={font_size},Bold=1,"
+        f"PrimaryColour=&H00F7F7F7,OutlineColour=&H00141414,BackColour=&H66000000,"
+        f"BorderStyle=1,Outline=2,Shadow=2,Alignment=2,MarginL=60,MarginR=60,MarginV={margin_v}"
+    )
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--width", type=int, default=1080)
@@ -36,6 +60,20 @@ def main():
     parser.add_argument("--fps", type=int, default=30)
     parser.add_argument("--bgm", type=str, default="", help="Optional background music MP3/WAV")
     parser.add_argument("--name", type=str, default="", help="Custom output filename without .mp4")
+    parser.add_argument("--font", type=str, default="Noto Sans Malayalam", help="Installed Malayalam font name")
+    parser.add_argument(
+        "--sub-style",
+        type=str,
+        choices=["pill", "documentary", "clean"],
+        default="pill",
+        help="Subtitle visual preset",
+    )
+    parser.add_argument(
+        "--sub-margin-v",
+        type=int,
+        default=None,
+        help="Distance from bottom edge in pixels (default: 260 vertical, 55 horizontal)",
+    )
     args = parser.parse_args()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -69,7 +107,6 @@ def main():
     for i, (kind, media_path, dur) in enumerate(segments):
         if kind == "clip":
             cmd += ["-i", str(media_path)]
-            # Stretch/trim clip cleanly to match exact spoken narration duration
             v_filters.append(
                 f"[{i}:v]scale={args.width}:{args.height}:force_original_aspect_ratio=increase,"
                 f"crop={args.width}:{args.height},fps={args.fps},"
@@ -100,13 +137,12 @@ def main():
     if srt_in.exists():
         sub_escaped = escape_filter_path(srt_in)
         font_size = 13 if args.height > args.width else 22
-        margin_v = 110 if args.height > args.width else 55
+        default_margin = 260 if args.height > args.width else 55
+        margin_v = args.sub_margin_v if args.sub_margin_v is not None else default_margin
+        force_style = build_subtitle_style(args.sub_style, args.font, font_size, margin_v)
         v_filters.append(
             f"[vconcat]subtitles=filename='{sub_escaped}':charenc=UTF-8:"
-            f"force_style='FontName=Nirmala UI,FontSize={font_size},"
-            f"PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,"
-            f"BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginV={margin_v}',"
-            f"format=yuv420p[vout]"
+            f"force_style='{force_style}',format=yuv420p[vout]"
         )
     else:
         v_filters.append("[vconcat]format=yuv420p[vout]")

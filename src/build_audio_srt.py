@@ -1,10 +1,10 @@
 ﻿import asyncio
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
 import edge_tts
-from sympy import python
 
 BASE = Path(__file__).resolve().parent.parent
 SCENE_CLEAN = BASE / "export" / "scenes" / "scenes_clean.json"
@@ -14,12 +14,21 @@ COMBINED_AUDIO = BASE / "export" / "audio" / "narration_synced.mp3"
 SRT_OUT = BASE / "export" / "audio" / "malayalam_synced.srt"
 
 VOICE = "ml-IN-MidhunNeural"
-RATE = "-3%"
+RATE = "+0%"
+PITCH = "-3Hz"
 
 
 def require_tools():
     if shutil.which("ffprobe") is None or shutil.which("ffmpeg") is None:
         raise SystemExit("ffmpeg and ffprobe must be installed and on PATH.")
+
+
+def spoken_malayalam(text: str) -> str:
+    """Normalize abbreviations and punctuation so TTS reads naturally in Malayalam."""
+    spoken = re.sub(r"\bബി\.സി\.?", "ക്രിസ്തുവിന് മുൻപ്", text)
+    spoken = re.sub(r"\bഎ\.ഡി\.?", "ക്രിസ്തുവിന് ശേഷം", spoken)
+    spoken = re.sub(r"\s*-\s*", ", ", spoken)
+    return spoken.strip()
 
 
 def get_duration(path: Path) -> float:
@@ -49,7 +58,12 @@ def fmt_srt_time(seconds: float) -> str:
 
 async def synth_line(text: str, out_path: Path):
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    communicate = edge_tts.Communicate(text, VOICE, rate=RATE)
+    communicate = edge_tts.Communicate(
+        spoken_malayalam(text),
+        VOICE,
+        rate=RATE,
+        pitch=PITCH,
+    )
     await communicate.save(str(out_path))
 
 
@@ -123,4 +137,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
